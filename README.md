@@ -81,4 +81,4 @@ PhD in Computer Science and AI at the [University of Manchester](https://researc
 
 </details>
 
-<sub>The header and cards rebuild themselves from YouTube and Substack every six hours, by [a workflow in this repository](https://github.com/nenuadrian/nenuadrian/blob/main/.github/workflows/profile.yml).</sub>
+<sub>The header and cards rebuild themselves from the series websites and Substack every six hours, by [a workflow in this repository](https://github.com/nenuadrian/nenuadrian/blob/main/.github/workflows/profile.yml).</sub>

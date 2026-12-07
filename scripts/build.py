@@ -2,8 +2,8 @@
 """Build the images in the profile README.
 
 The header, a card for each video series and the list of recent writing are
-SVGs, each in a light and a dark version, built from the channel's long-form
-uploads and the Substack feed. Anything a feed can't give this time comes from
+SVGs, each in a light and a dark version, built from the feed of each series'
+website and the Substack feed. Anything a feed can't give this time comes from
 the previous build's state.json, so a feed that's down never blanks a card.
 
     python scripts/build.py --out dist [--previous last-build]
@@ -29,10 +29,6 @@ from datetime import date
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
-CHANNEL_ID = "UCK_b06iYVfaIQeTmpDxbEyw"
-# "UULF" and the channel id without its "UC" name the playlist of the channel's
-# uploads without its Shorts and streams, newest first.
-UPLOADS_FEED = "https://www.youtube.com/feeds/videos.xml?playlist_id=UULF" + CHANNEL_ID[2:]
 SUBSTACK_FEED = "https://adriannenu.substack.com/feed"
 THUMBNAIL = "https://i.ytimg.com/vi/{}/mqdefault.jpg"
 USER_AGENT = "profile-readme-builder/1.0"
@@ -45,7 +41,7 @@ class Series:
     kicker: str
     blurb: str
     repo: str
-    pattern: str  # matches the end of an episode's title; group 1 is its number
+    site: str  # the series' website, whose feed lists the episodes released so far
 
 
 SERIES = [
@@ -53,19 +49,19 @@ SERIES = [
         "nanommo", "nanoMMO", "Building an MMO",
         "A whole MMO from scratch in C++: server, client and infrastructure",
         "github.com/nenuadrian/nanoMMO",
-        r"\|\s*(?:Building nanoMMO|nanoMMO Devlog)\s*#(\d+)\s*$",
+        "https://nanommo.nenuadrian.com",
     ),
     Series(
         "mvgpt", "mvGPT", "Minimum Viable GPT",
         "A GPT from scratch in PyTorch: pretraining, SFT, DPO and GRPO",
         "github.com/nenuadrian/mvGPT",
-        r"\|\s*Minimum Viable GPT\s*#(\d+)\s*$",
+        "https://mvgpt.nenuadrian.com",
     ),
     Series(
         "smollergraph", "smollerGraph", "Building smollerGraph",
         "A graph database from scratch in C++: pages, a B+ tree, Cypher and GNNs",
         "github.com/nenuadrian/smollerGraph",
-        r"\|\s*Building smollerGraph\s*#(\d+)\s*$",
+        "https://smollergraph.nenuadrian.com",
     ),
 ]
 
@@ -98,28 +94,39 @@ def fetch(url: str, attempts: int = 3) -> bytes:
     raise AssertionError("unreachable")
 
 
-ATOM = "{http://www.w3.org/2005/Atom}"
-YT = "{http://www.youtube.com/xml/schemas/2015}"
+# A numbered episode's page is /ep097-factions/, where a trailer or a special has a
+# name alone. Its title in the feed opens with "Episode 97", which the card shows
+# as a tag of its own, and its page names the YouTube video it embeds.
+EPISODE_LINK = re.compile(r"/ep(\d+)[^/]*/?$")
+EPISODE_TITLE = re.compile(r"^Episode \d+:\s*")
+EMBEDDED_VIDEO = re.compile(r'"embedUrl":"https://www\.youtube\.com/embed/([\w-]{11})"')
 
 
-def latest_episodes(feed: bytes) -> dict[str, dict]:
-    """The newest episode of each series among the uploads in the feed."""
-    found: dict[str, dict] = {}
-    for entry in ET.fromstring(feed).iter(ATOM + "entry"):
-        title = (entry.findtext(ATOM + "title") or "").strip()
-        for series in SERIES:
-            match = re.search(series.pattern, title)
-            if not match:
-                continue
-            episode = {
-                "number": int(match.group(1)),
-                "title": title[: match.start()].strip(),
-                "video": entry.findtext(YT + "videoId"),
-                "published": (entry.findtext(ATOM + "published") or "")[:10],
-            }
-            if series.key not in found or episode["number"] > found[series.key]["number"]:
-                found[series.key] = episode
-    return found
+def latest_episode(series: Series) -> dict | None:
+    """The highest-numbered episode in the feed of the series' website.
+
+    YouTube's titles carried the number until late November 2026, and the feed of
+    the channel's uploads holds its newest fifteen videos, while a website's feed
+    lists each released episode with its number.
+    """
+    newest: dict | None = None
+    for item in ET.fromstring(fetch(series.site + "/rss.xml")).iter("item"):
+        link = (item.findtext("link") or "").strip()
+        match = EPISODE_LINK.search(link)
+        if not match or (newest and int(match.group(1)) <= newest["number"]):
+            continue
+        newest = {
+            "number": int(match.group(1)),
+            "title": EPISODE_TITLE.sub("", (item.findtext("title") or "").strip()),
+            "published": parsedate_to_datetime(item.findtext("pubDate")).date().isoformat(),
+            "page": link,
+        }
+    if newest is None:
+        return None
+    video = EMBEDDED_VIDEO.search(fetch(newest.pop("page")).decode("utf-8", "replace"))
+    if video is None:
+        return None
+    return {**newest, "video": video.group(1)}
 
 
 def latest_posts(feed: bytes, count: int = 3) -> list[dict]:
@@ -377,13 +384,16 @@ def main() -> int:
     if args.previous and (args.previous / "state.json").exists():
         state = json.loads((args.previous / "state.json").read_text())
 
-    try:
-        for key, episode in latest_episodes(fetch(UPLOADS_FEED)).items():
-            old = state["episodes"].get(key)
-            if old is None or episode["number"] >= old["number"]:
-                state["episodes"][key] = episode
-    except (OSError, http.client.HTTPException, ET.ParseError) as error:
-        print(f"keeping the last episodes, as YouTube failed: {error}", file=sys.stderr)
+    for series in SERIES:
+        try:
+            episode = latest_episode(series)
+        except (OSError, http.client.HTTPException, ET.ParseError, TypeError, ValueError) as error:
+            print(f"keeping the last {series.name} episode, as its website failed: {error}",
+                  file=sys.stderr)
+            continue
+        old = state["episodes"].get(series.key)
+        if episode and (old is None or episode["number"] >= old["number"]):
+            state["episodes"][series.key] = episode
     try:
         state["posts"] = latest_posts(fetch(SUBSTACK_FEED)) or state["posts"]
     except (OSError, http.client.HTTPException, ET.ParseError, TypeError, ValueError) as error:

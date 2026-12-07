@@ -1,6 +1,6 @@
 name: Build profile
 
-# Builds the README's images from YouTube and Substack and publishes them to the
+# Builds the README's images from the series' websites and Substack and publishes them to the
 # `output` branch, as its only commit, so `main` changes only when it's edited.
 on:
   schedule:
