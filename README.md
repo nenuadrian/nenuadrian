@@ -36,10 +36,10 @@ I build systems from scratch on camera, and every step of every episode is a git
 
 PhD in Computer Science and AI at the [University of Manchester](https://research.manchester.ac.uk/en/persons/adrian-mircea-nenu) (2025–). I work on reinforcement learning and reasoning: improving policy optimisation with policy gradients and expectation maximisation, and world models that support reasoning models.
 
-- **2026** · Poster at TAROS 2026, *Towards Autonomous Robotic Systems*
+- **2026** · Poster at [TAROS 2026](https://taros-conference.org/), *Towards Autonomous Robotic Systems*
 - **2026** · Track editor, [ARC: AI Workflows for Applied Research and Evaluation](https://event.leconfe.com/aicuoi/scheduled/ARC-AWARE-Workshop-2026), international workshop
 - **2025** · Inventor, US patent application [20250343728](https://patentscope.wipo.int/search/en/detail.jsf?docId=US466746514), *Agentically-orchestrated foundational models for cloud architecture development* (Google)
-- **2024** · Reviewer, ICDCC 2024, International Conference on Data, Computation and Communication
+- **2024** · Reviewer, [ICDCC 2024](https://ieeexplore.ieee.org/xpl/conhome/10960731/proceeding), International Conference on Data, Computation and Communication
 
 ### Writing
 
