@@ -9,8 +9,6 @@
 
 [Website](https://nenuadrian.com) · [Google Scholar](https://scholar.google.com/citations?user=nrKouOEAAAAJ) · [YouTube](https://www.youtube.com/@adrian-m-nenu) · [Substack](https://adriannenu.substack.com) · [LinkedIn](https://www.linkedin.com/in/nenuadrian/) · [contact@nenuadrian.com](mailto:contact@nenuadrian.com)
 
-### Building in public
-
 I build systems from scratch on camera, and every step of every episode is a git tag you can check out and run.
 
 <a href="https://github.com/nenuadrian/nanoMMO">
