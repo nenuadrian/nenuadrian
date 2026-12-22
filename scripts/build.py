@@ -49,7 +49,7 @@ SERIES = [
         "nanommo", "nanoMMO", "Building an MMO",
         "A whole MMO from scratch in C++: server, client and infrastructure",
         "github.com/nenuadrian/nanoMMO",
-        "https://nanommo.nenuadrian.com",
+        "https://nanommo.github.io",
     ),
     Series(
         "mvgpt", "mvGPT", "Minimum Viable GPT",
