@@ -23,7 +23,7 @@ I build systems from scratch on camera, and every step of every episode is a git
     <img alt="mvGPT, the latest episode of Minimum Viable GPT" src="https://raw.githubusercontent.com/nenuadrian/nenuadrian/output/mvgpt-light.svg" width="100%">
   </picture>
 </a>
-<a href="https://github.com/nenuadrian/smollerGraph">
+<a href="https://github.com/smollerGraph/smollerGraph">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/nenuadrian/nenuadrian/output/smollergraph-dark.svg">
     <img alt="smollerGraph, the latest episode of Building smollerGraph" src="https://raw.githubusercontent.com/nenuadrian/nenuadrian/output/smollergraph-light.svg" width="100%">

@@ -60,8 +60,8 @@ SERIES = [
     Series(
         "smollergraph", "smollerGraph", "Building smollerGraph",
         "A graph database from scratch in C++: pages, a B+ tree, Cypher and GNNs",
-        "github.com/nenuadrian/smollerGraph",
-        "https://smollergraph.nenuadrian.com",
+        "github.com/smollerGraph/smollerGraph",
+        "https://smollergraph.github.io",
     ),
 ]
 
